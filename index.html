@@ -1,0 +1,1252 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grenzwertprozesse – Produkte & Quotienten</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-chtml.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,600;1,8..60,300;1,8..60,400&display=swap');
+
+  :root {
+    --ink: #1a1a2e;
+    --paper: #f5f0e8;
+    --paper-dark: #ede6d6;
+    --accent: #c0392b;
+    --accent-soft: #e8c4c0;
+    --blue: #1a4a6b;
+    --blue-light: #c5ddef;
+    --green: #1a5c3a;
+    --green-light: #c5e8d5;
+    --amber: #7a4a00;
+    --amber-light: #fde9c2;
+    --rule: rgba(26,26,46,0.15);
+    --serif: 'Source Serif 4', Georgia, serif;
+    --display: 'Playfair Display', Georgia, serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--serif);
+    font-size: 16px;
+    line-height: 1.7;
+    min-height: 100vh;
+  }
+
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 0;
+  }
+
+  .page {
+    max-width: 900px; margin: 0 auto;
+    padding: 36px 32px 80px;
+    position: relative; z-index: 1;
+  }
+
+  /* HEADER */
+  .worksheet-header {
+    border-top: 3px solid var(--ink);
+    border-bottom: 1px solid var(--rule);
+    padding: 28px 0 22px; margin-bottom: 36px;
+    display: grid; grid-template-columns: 1fr auto;
+    gap: 12px; align-items: end;
+  }
+  .header-label { font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--accent); font-weight: 600; margin-bottom: 6px; }
+  .worksheet-title { font-family: var(--display); font-size: clamp(24px,4vw,38px); font-weight: 700; line-height: 1.15; }
+  .worksheet-subtitle { font-style: italic; color: #555; font-size: 15px; margin-top: 4px; }
+  .meta-box { text-align: right; font-size: 12px; color: #666; line-height: 1.9; }
+  .meta-box strong { color: var(--ink); }
+
+  /* SECTION */
+  .section { margin-bottom: 44px; }
+  .section-title {
+    font-family: var(--display); font-size: 20px; font-weight: 700;
+    margin-bottom: 18px; padding-bottom: 6px;
+    border-bottom: 2px solid var(--ink);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .section-num {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 28px; height: 28px; background: var(--ink); color: var(--paper);
+    font-size: 13px; font-family: var(--display); font-weight: 700;
+    border-radius: 50%; flex-shrink: 0;
+  }
+
+  /* ════════════════════════════════
+     THEORY TABS
+  ════════════════════════════════ */
+  .theory-nav {
+    display: flex; border-bottom: 2px solid var(--ink);
+    overflow-x: auto; scrollbar-width: none;
+  }
+  .theory-nav::-webkit-scrollbar { display: none; }
+
+  .tab-btn {
+    flex: 1; min-width: 120px; padding: 11px 14px;
+    background: var(--paper-dark); border: none;
+    border-top: 3px solid transparent; border-bottom: none;
+    font-family: var(--serif); font-size: 13px; font-weight: 600;
+    color: #777; cursor: pointer; transition: all 0.18s;
+    white-space: nowrap; position: relative; letter-spacing: 0.01em;
+  }
+  .tab-btn:hover { background: white; color: var(--ink); }
+  .tab-btn.active { background: white; color: var(--ink); font-weight: 700; border-top-color: var(--accent); }
+  .tab-btn.active::after { content: ''; position: absolute; bottom: -2px; left: 0; right: 0; height: 2px; background: white; }
+
+  .tab-panel {
+    display: none; background: white;
+    border: 2px solid var(--ink); border-top: none;
+    border-radius: 0 0 8px 8px; padding: 26px;
+    animation: panelIn 0.22s ease;
+  }
+  .tab-panel.active { display: block; }
+
+  @keyframes panelIn { from { opacity:0; transform:translateY(5px); } to { opacity:1; transform:translateY(0); } }
+
+  /* Theorem blocks */
+  .thm {
+    background: var(--paper); border-left: 4px solid var(--blue);
+    border-radius: 0 6px 6px 0; padding: 16px 20px; margin-bottom: 14px;
+    border-top: 1px solid var(--rule); border-right: 1px solid var(--rule); border-bottom: 1px solid var(--rule);
+  }
+  .thm.red    { border-left-color: var(--accent); }
+  .thm.green  { border-left-color: var(--green); }
+  .thm.amber  { border-left-color: var(--amber); }
+  .thm.dark   { background: var(--ink); color: white; border-left-color: #5ba8ff; border-color: var(--ink); }
+
+  .thm-lbl { font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; font-weight: 700; margin-bottom: 4px; color: var(--blue); }
+  .thm.red .thm-lbl  { color: var(--accent); }
+  .thm.green .thm-lbl{ color: var(--green); }
+  .thm.amber .thm-lbl{ color: var(--amber); }
+  .thm.dark .thm-lbl { color: #a0c4f0; }
+
+  .thm h4 { font-family: var(--display); font-size: 15px; margin-bottom: 8px; }
+  .thm p, .thm li { font-size: 14px; line-height: 1.65; color: #2a2a2a; }
+  .thm.dark p, .thm.dark li { color: #d4e8ff; }
+  .thm ul { padding-left: 18px; margin-top: 6px; }
+  .thm li { margin-bottom: 4px; }
+
+  .mbox { background: var(--paper-dark); border-radius: 4px; padding: 10px 16px; margin: 10px 0; text-align: center; border: 1px solid rgba(0,0,0,0.07); }
+  .thm.dark .mbox { background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.2); }
+
+  .sub-title {
+    font-family: var(--display); font-size: 15px; font-weight: 700;
+    color: var(--ink); margin: 20px 0 10px;
+    padding-left: 10px; border-left: 3px solid var(--accent);
+  }
+  .sub-title:first-child { margin-top: 0; }
+
+  /* ── Forms grid (Tab 2) ── */
+  .forms-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 12px 0; }
+  .form-card { border: 2px solid var(--rule); border-radius: 6px; overflow: hidden; cursor: pointer; transition: all 0.18s; user-select: none; }
+  .form-card:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(0,0,0,0.1); }
+  .form-card.selected { border-color: var(--blue); box-shadow: 0 0 0 3px var(--blue-light); }
+  .fc-head { padding: 14px 12px; font-family: var(--display); font-size: 22px; font-weight: 700; text-align: center; background: var(--paper-dark); border-bottom: 1.5px solid var(--rule); }
+  .fc-body { padding: 10px 14px; font-size: 13px; color: #444; background: white; }
+  .fc-detail { padding: 10px 14px; background: var(--blue-light); border-top: 1.5px solid var(--blue); font-size: 13px; display: none; animation: panelIn 0.2s ease; }
+  .fc-detail.show { display: block; }
+  .fc-detail strong { color: var(--blue); }
+
+  /* ── Hierarchy (Tab 3) ── */
+  .hier-wrap { border: 1.5px solid var(--rule); border-radius: 8px; overflow: hidden; margin: 14px 0; }
+  .hier-row { display: flex; cursor: pointer; border-bottom: 1px solid var(--rule); transition: filter 0.15s; }
+  .hier-row:last-child { border-bottom: none; }
+  .hier-row:hover { filter: brightness(0.96); }
+  .hier-row.active { filter: brightness(0.93); }
+  .hier-rank { width: 52px; min-width: 52px; text-align: center; padding: 14px 6px; font-family: var(--display); font-size: 22px; font-weight: 700; background: var(--ink); color: var(--paper); }
+  .hier-name { flex: 1.2; padding: 14px 16px; font-size: 14px; font-weight: 600; background: var(--paper-dark); }
+  .hier-ex { flex: 1; padding: 14px 16px; font-size: 13px; color: #555; background: white; }
+  .hier-arr { width: 38px; text-align: center; font-size: 18px; padding: 14px 4px; background: white; }
+  .hier-detail { background: var(--ink); color: var(--paper); padding: 0; max-height: 0; overflow: hidden; transition: max-height 0.35s ease, padding 0.2s ease; font-size: 13.5px; }
+  .hier-detail.open { max-height: 200px; padding: 14px 20px; }
+  .hier-detail .mbox { background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.2); }
+
+  .consequence { background: linear-gradient(135deg, var(--green), #1a7a4a); color: white; border-radius: 6px; padding: 14px 20px; margin-top: 14px; font-size: 14px; }
+  .consequence .mbox { background: rgba(255,255,255,0.18); border-color: rgba(255,255,255,0); }
+
+  /* ════════════════════════════════
+     L'HÔPITAL TAB
+  ════════════════════════════════ */
+  .lh-header {
+    background: linear-gradient(135deg, #1a1a2e, #1a3060);
+    color: white; border-radius: 8px; padding: 22px 26px; margin-bottom: 18px;
+  }
+  .lh-label { font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: #a0c4f0; margin-bottom: 4px; font-weight: 700; }
+  .lh-header h4 { font-family: var(--display); font-size: 17px; color: white; margin-bottom: 12px; }
+  .lh-formula { background: rgba(255,255,255,0.1); border-radius: 6px; padding: 12px 18px; text-align: center; font-size: 16px; margin-bottom: 12px; border: 1px solid rgba(255,255,255,0.2); }
+  .lh-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .lh-cond { background: rgba(255,255,255,0.08); border-radius: 5px; padding: 10px 14px; font-size: 13px; color: #d4e8ff; border-left: 3px solid #5ba8ff; }
+  .lh-cond strong { color: white; display: block; margin-bottom: 2px; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; }
+
+  /* Conditions list */
+  .conds { display: flex; flex-direction: column; gap: 8px; margin: 12px 0; }
+  .cond { display: flex; align-items: flex-start; gap: 12px; background: var(--paper); border-radius: 5px; padding: 10px 14px; font-size: 13.5px; border: 1.5px solid var(--rule); }
+  .cond.ok   { border-color: var(--green); }
+  .cond.warn { border-color: var(--amber); }
+  .cond-icon { font-size: 15px; flex-shrink: 0; margin-top: 2px; }
+
+  /* Pitfalls */
+  .pitfalls { display: flex; flex-direction: column; gap: 10px; margin: 12px 0; }
+  .pf { display: flex; gap: 14px; align-items: flex-start; background: #fff5f5; border: 1.5px solid var(--accent-soft); border-radius: 6px; padding: 14px 16px; cursor: pointer; transition: background 0.15s; }
+  .pf:hover { background: var(--accent-soft); }
+  .pf-icon { font-size: 18px; flex-shrink: 0; }
+  .pf-title { font-weight: 700; font-size: 13.5px; color: var(--accent); margin-bottom: 3px; }
+  .pf-desc { font-size: 13px; color: #555; }
+  .pf-detail { margin-top: 10px; padding: 10px 14px; background: white; border-radius: 4px; font-size: 13px; border-left: 3px solid var(--accent); display: none; animation: panelIn 0.2s ease; }
+  .pf-detail.show { display: block; }
+
+  /* Step-by-step demo */
+  .demo { background: var(--paper); border: 1.5px solid var(--rule); border-radius: 8px; overflow: hidden; margin: 14px 0; }
+  .demo-hd { background: var(--ink); color: var(--paper); padding: 12px 20px; display: flex; align-items: center; gap: 12px; font-size: 13px; }
+  .demo-hd .formula { font-size: 16px; font-style: italic; }
+  .demo-body { padding: 18px 20px; }
+  .demo-steps { display: flex; flex-direction: column; gap: 0; }
+  .ds { display: flex; gap: 0; opacity: 0.22; transition: opacity 0.4s; border-bottom: 1px dashed var(--rule); padding: 11px 0; }
+  .ds:last-child { border-bottom: none; }
+  .ds.revealed { opacity: 1; }
+  .ds-num { min-width: 30px; height: 30px; background: var(--blue); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0; margin-right: 14px; margin-top: 3px; transition: background 0.3s, transform 0.2s; }
+  .ds.current .ds-num { background: var(--accent); transform: scale(1.12); }
+  .ds.revealed .ds-num { background: var(--green); }
+  .ds-content { flex: 1; }
+  .ds-title { font-weight: 700; font-size: 14px; margin-bottom: 4px; }
+  .ds-body { font-size: 13.5px; color: #444; line-height: 1.6; }
+  .ds-math { background: white; border-radius: 4px; padding: 6px 12px; margin-top: 8px; font-size: 14px; text-align: center; border: 1px solid var(--rule); }
+  .demo-ctrl { display: flex; gap: 10px; padding: 14px 20px; border-top: 1.5px solid var(--rule); background: white; align-items: center; flex-wrap: wrap; }
+  .step-ctr { margin-left: auto; font-size: 12px; color: #888; font-style: italic; }
+
+  /* Quiz */
+  .quiz-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 12px 0; }
+  .qc { border: 2px solid var(--rule); border-radius: 6px; overflow: hidden; }
+  .qc-f { background: var(--paper-dark); padding: 12px 14px; text-align: center; font-size: 15px; border-bottom: 1.5px solid var(--rule); }
+  .qc-btns { display: flex; }
+  .qc-btn { flex: 1; padding: 8px 6px; border: none; font-family: var(--serif); font-size: 12px; font-weight: 700; cursor: pointer; letter-spacing: 0.04em; transition: opacity 0.15s; }
+  .qc-btn:hover { opacity: 0.8; }
+  .qc-yes { background: var(--green-light); color: var(--green); }
+  .qc-no  { background: var(--accent-soft); color: var(--accent); }
+  .qc-res { padding: 8px 12px; font-size: 12.5px; display: none; animation: panelIn 0.2s ease; border-top: 1px solid var(--rule); }
+  .qc-res.ok  { background: var(--green-light); color: var(--green); }
+  .qc-res.bad { background: var(--accent-soft); color: var(--accent); }
+  .qc-res.show { display: block; }
+
+  /* ════════════════════════════════
+     EXERCISES
+  ════════════════════════════════ */
+  .exercises-grid { display: flex; flex-direction: column; gap: 20px; }
+  .exercise-card { background: white; border-radius: 8px; border: 1px solid var(--rule); overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.06); transition: box-shadow 0.2s; }
+  .exercise-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.1); }
+  .exercise-header { display: flex; align-items: center; gap: 14px; padding: 14px 20px; border-bottom: 1px solid var(--rule); background: var(--paper); }
+  .ex-num { font-family: var(--display); font-size: 22px; font-weight: 700; color: var(--accent); min-width: 32px; }
+  .ex-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tag { font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; padding: 3px 8px; border-radius: 3px; font-weight: 600; }
+  .tag-log  { background: var(--amber-light); color: var(--amber); }
+  .tag-exp  { background: var(--green-light); color: var(--green); }
+  .tag-poly { background: var(--blue-light); color: var(--blue); }
+  .tag-prod { background: #f0e0f0; color: #6a2080; }
+  .tag-quot { background: #ffe4cc; color: #8a3a00; }
+  .ex-diff  { margin-left: auto; font-size: 12px; color: #888; }
+  .exercise-body { padding: 16px 20px; }
+  .exercise-task { font-size: 15px; margin-bottom: 14px; }
+  .exercise-task strong { color: var(--accent); }
+  .limit-display { font-size: 18px; text-align: center; padding: 12px; background: var(--paper); border-radius: 4px; margin-bottom: 16px; border: 1px dashed var(--rule); }
+  .answer-area { display: flex; gap: 10px; align-items: center; margin-bottom: 14px; flex-wrap: wrap; }
+  .answer-label { font-size: 13px; color: #555; white-space: nowrap; }
+  .answer-input { border: 2px solid var(--rule); border-radius: 4px; padding: 6px 12px; font-family: var(--serif); font-size: 15px; width: 120px; background: white; transition: border-color 0.2s; color: var(--ink); }
+  .answer-input:focus { outline: none; border-color: var(--blue); }
+  .answer-input.correct { border-color: var(--green); background: var(--green-light); }
+  .answer-input.wrong   { border-color: var(--accent); background: var(--accent-soft); }
+  .btn { padding: 7px 16px; border: none; border-radius: 4px; font-family: var(--serif); font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.15s; letter-spacing: 0.02em; }
+  .btn-check    { background: var(--ink); color: var(--paper); }
+  .btn-check:hover { background: var(--blue); }
+  .btn-primary  { background: var(--blue); color: white; }
+  .btn-primary:hover { background: #0f3450; }
+  .btn-secondary{ background: transparent; color: var(--blue); border: 1.5px solid var(--blue); }
+  .btn-secondary:hover { background: var(--blue-light); }
+  .btn-hint     { background: transparent; color: var(--blue); border: 1.5px solid var(--blue); }
+  .btn-hint:hover { background: var(--blue-light); }
+  .btn-solution { background: transparent; color: var(--accent); border: 1.5px solid var(--accent); }
+  .btn-solution:hover { background: var(--accent-soft); }
+  .btn-reset    { background: transparent; color: #888; border: 1.5px solid #ccc; font-size: 12px; }
+  .btn-reset:hover { border-color: #888; color: var(--ink); }
+  .feedback { font-size: 13.5px; padding: 8px 12px; border-radius: 4px; margin-bottom: 10px; display: none; }
+  .feedback.show { display: block; }
+  .feedback.correct { background: var(--green-light); color: var(--green); border: 1px solid var(--green); }
+  .feedback.wrong   { background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent); }
+  .hint-box, .solution-box { background: var(--paper-dark); border-radius: 4px; padding: 14px 18px; margin-top: 10px; font-size: 14px; display: none; animation: panelIn 0.25s ease; border: 1px solid var(--rule); }
+  .hint-box.show, .solution-box.show { display: block; }
+  .hint-box { border-left: 3px solid var(--blue); }
+  .solution-box { border-left: 3px solid var(--green); }
+  .hint-title { font-family: var(--display); font-size: 13px; font-weight: 700; margin-bottom: 8px; color: var(--blue); }
+  .sol-title  { font-family: var(--display); font-size: 13px; font-weight: 700; margin-bottom: 8px; color: var(--green); }
+  .step { display: flex; gap: 10px; margin-bottom: 8px; align-items: flex-start; }
+  .step-n { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; background: var(--green); color: white; font-size: 11px; font-weight: 700; border-radius: 50%; margin-top: 2px; flex-shrink: 0; }
+  .step-t { font-size: 13.5px; line-height: 1.6; }
+  .sol-result { margin-top:8px; padding:8px; background:var(--green-light); border-radius:4px; font-size:14px; color:var(--green); text-align:center; }
+  .notation-note { font-size: 12px; color: #888; margin-top: 4px; font-style: italic; }
+
+  /* Score */
+  .score-box { display: flex; gap: 20px; background: white; border-radius: 6px; padding: 12px 20px; border: 1px solid var(--rule); margin-bottom: 20px; align-items: center; }
+  .score-item { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .score-val { font-family: var(--display); font-size: 24px; font-weight: 700; }
+  .sc-g { color: var(--green); } .sc-r { color: var(--accent); } .sc-b { color: var(--blue); }
+  .score-lbl { font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: #888; }
+  .score-div { width: 1px; background: var(--rule); height: 36px; }
+  .prog-wrap { background: var(--paper-dark); border-radius: 20px; height: 6px; margin-bottom: 4px; overflow: hidden; }
+  .prog-bar { background: linear-gradient(90deg, var(--blue), var(--green)); height: 100%; border-radius: 20px; transition: width 0.5s; width: 0%; }
+  .prog-lbl { font-size: 11px; color: #888; text-align: right; }
+  .summary-banner { background: linear-gradient(135deg, var(--ink), var(--blue)); color: white; border-radius: 8px; padding: 24px 28px; margin-top: 32px; text-align: center; display: none; }
+  .summary-banner.show { display: block; animation: panelIn 0.4s ease; }
+  .summary-banner h3 { font-family: var(--display); font-size: 22px; margin-bottom: 8px; }
+  .summary-banner p { font-size: 14px; opacity: 0.85; }
+
+  /* Summary section */
+  .sum-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
+  .sum-card { background: white; border-radius: 6px; border: 1.5px solid var(--rule); padding: 14px 16px; }
+  .sum-card h5 { font-family: var(--display); font-size: 14px; font-weight: 700; margin-bottom: 8px; }
+  .sum-card p, .sum-card li { font-size: 13px; color: #444; }
+  .sum-card ul { padding-left: 16px; }
+  .sum-card li { margin-bottom: 3px; }
+  .alg-flow { display: flex; flex-direction: column; gap: 0; margin-top: 14px; }
+  .alg-step { display: flex; gap: 14px; align-items: flex-start; padding: 11px 16px; background: white; border: 1.5px solid var(--rule); border-bottom: none; font-size: 13.5px; transition: background 0.15s; }
+  .alg-step:first-child { border-radius: 6px 6px 0 0; }
+  .alg-step:last-child { border-bottom: 1.5px solid var(--rule); border-radius: 0 0 6px 6px; }
+  .alg-step:hover { background: var(--paper); }
+  .alg-n { width: 26px; height: 26px; border-radius: 50%; background: var(--amber); color: white; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; flex-shrink: 0; }
+  .alg-arrow { text-align: center; font-size: 16px; color: var(--amber); padding: 2px 0; margin-left: 38px; }
+
+  .divider { text-align: center; margin: 28px 0; color: var(--rule); font-size: 20px; letter-spacing: 8px; }
+
+  @media (max-width: 620px) {
+    .forms-grid, .quiz-grid, .lh-grid, .sum-grid { grid-template-columns: 1fr; }
+    .worksheet-header { grid-template-columns: 1fr; }
+    .tab-btn { font-size: 11px; min-width: 90px; padding: 10px 8px; }
+    .main-nav { padding: 0 12px; }
+    .mnav-btn { font-size: 11px; padding: 12px 6px; gap: 6px; }
+  }
+
+  /* ════════════════════════════════
+     MAIN SECTION NAVIGATION
+  ════════════════════════════════ */
+  .main-nav-wrap {
+    position: sticky; top: 0; z-index: 100;
+    background: var(--ink);
+    box-shadow: 0 3px 16px rgba(0,0,0,0.3);
+  }
+  .main-nav {
+    max-width: 900px; margin: 0 auto;
+    display: flex; align-items: stretch;
+    padding: 0 32px;
+  }
+  .mnav-sep {
+    width: 1px; background: rgba(255,255,255,0.08);
+    margin: 8px 0; flex-shrink: 0;
+  }
+  .mnav-btn {
+    flex: 1; display: flex; align-items: center; gap: 9px;
+    padding: 13px 10px;
+    background: none; border: none; border-bottom: 3px solid transparent;
+    font-family: var(--serif); font-size: 13px; font-weight: 600;
+    color: rgba(255,255,255,0.32);
+    cursor: default; transition: all 0.2s;
+    letter-spacing: 0.02em; white-space: nowrap;
+  }
+  .mnav-num {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 22px; height: 22px; border-radius: 50%;
+    background: rgba(255,255,255,0.08);
+    font-size: 11px; font-weight: 700; flex-shrink: 0;
+    transition: all 0.25s;
+  }
+  .mnav-btn.unlocked {
+    color: rgba(255,255,255,0.6); cursor: pointer;
+  }
+  .mnav-btn.unlocked:hover { color: rgba(255,255,255,0.9); }
+  .mnav-btn.unlocked .mnav-num { background: rgba(255,255,255,0.18); }
+  .mnav-btn.active {
+    color: white; border-bottom-color: var(--accent); cursor: default;
+  }
+  .mnav-btn.active .mnav-num { background: var(--accent); }
+  .mnav-btn.done { color: rgba(255,255,255,0.55); cursor: pointer; }
+  .mnav-btn.done .mnav-num { background: var(--green); color: white; }
+  .mnav-btn.done:hover { color: rgba(255,255,255,0.9); }
+  .mnav-lock { font-size: 10px; opacity: 0.35; margin-left: auto; }
+
+  /* Main section panels */
+  .main-sec { display: none; }
+  .main-sec.active { display: block; animation: panelIn 0.3s ease; }
+
+  /* Section footer nav */
+  .sec-footer {
+    margin-top: 44px; padding-top: 22px;
+    border-top: 1.5px solid var(--rule);
+    display: flex; justify-content: space-between;
+    align-items: center; flex-wrap: wrap; gap: 12px;
+  }
+  .sec-footer-note { font-size: 13px; color: #888; font-style: italic; flex: 1; min-width: 180px; }
+  .btn-next-sec {
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 12px 26px;
+    background: var(--ink); color: white;
+    border: none; border-radius: 6px;
+    font-family: var(--serif); font-size: 14px; font-weight: 700;
+    cursor: pointer; transition: all 0.2s; letter-spacing: 0.03em;
+  }
+  .btn-next-sec:hover { background: var(--accent); }
+  .btn-next-sec .arr { font-size: 17px; }
+  .btn-back-sec {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 10px 18px; background: transparent; color: #777;
+    border: 1.5px solid #ccc; border-radius: 6px;
+    font-family: var(--serif); font-size: 13px;
+    cursor: pointer; transition: all 0.18s;
+  }
+  .btn-back-sec:hover { border-color: var(--ink); color: var(--ink); }
+</style>
+</head>
+<body>
+
+<!-- STICKY MAIN NAV -->
+<nav class="main-nav-wrap">
+  <div class="main-nav">
+    <button class="mnav-btn active" id="mnav-1" onclick="goToSec(1)">
+      <span class="mnav-num">I</span>
+      Theoretische Grundlagen
+    </button>
+    <div class="mnav-sep"></div>
+    <button class="mnav-btn" id="mnav-2" onclick="goToSec(2)">
+      <span class="mnav-num">II</span>
+      Interaktive Übungen
+      <span class="mnav-lock" id="lock-2">🔒</span>
+    </button>
+    <div class="mnav-sep"></div>
+    <button class="mnav-btn" id="mnav-3" onclick="goToSec(3)">
+      <span class="mnav-num">III</span>
+      Zusammenfassung
+      <span class="mnav-lock" id="lock-3">🔒</span>
+    </button>
+  </div>
+</nav>
+
+<div class="page">
+
+  <!-- SHARED HEADER (always visible) -->
+  <header class="worksheet-header">
+    <div>
+      <div class="header-label">Mathematik · Leistungskurs · Analysis</div>
+      <h1 class="worksheet-title">Grenzwertprozesse<br><em>bei Produkten &amp; Quotienten</em></h1>
+      <p class="worksheet-subtitle">Logarithmus-, Exponential- und ganzrationale Funktionen im Zusammenspiel</p>
+    </div>
+    <div class="meta-box">
+      <div><strong>Klasse:</strong> _______________</div>
+      <div><strong>Name:</strong> _______________</div>
+      <div><strong>Datum:</strong> _______________</div>
+      <div style="margin-top:6px;font-size:11px;">⏱ ca. 60–75 Minuten</div>
+    </div>
+  </header>
+
+  <!-- ═══════════════ MAIN SEC 1: THEORY ═══════════════ -->
+  <div class="main-sec active" id="msec-1">
+  <!-- SECTION I: THEORY -->
+  <section class="section">
+    <h2 class="section-title"><span class="section-num">I</span> Theoretische Grundlagen</h2>
+
+    <nav class="theory-nav" role="tablist">
+      <button class="tab-btn active" onclick="switchTab('gwsatz')">∞&ensp;Grenzwertsätze</button>
+      <button class="tab-btn" onclick="switchTab('unb')">?&ensp;Unbestimmte Formen</button>
+      <button class="tab-btn" onclick="switchTab('hier')">▲&ensp;Wachstumshierarchie</button>
+      <button class="tab-btn" onclick="switchTab('lhop')">∂&ensp;Regel von L'Hôpital</button>
+    </nav>
+
+    <!-- TAB 1 -->
+    <div class="tab-panel active" id="tab-gwsatz">
+      <div class="sub-title">Direkte Rechenregeln für Grenzwerte</div>
+      <div class="thm">
+        <div class="thm-lbl">Satz — Produkt- und Quotientenregel</div>
+        <h4>Grundprinzip</h4>
+        <p>Seien \(f, g\) Funktionen mit \(\lim_{x \to a} f(x) = A \in \mathbb{R}\) und \(\lim_{x \to a} g(x) = B \in \mathbb{R}\). Dann gilt:</p>
+        <div class="mbox">
+          \[\lim_{x \to a} \bigl[f(x) \cdot g(x)\bigr] = A \cdot B\]
+          \[\lim_{x \to a} \frac{f(x)}{g(x)} = \frac{A}{B} \qquad (B \neq 0)\]
+        </div>
+        <p><strong>Voraussetzung:</strong> Beide Grenzwerte sind reelle Zahlen. Im Quotientenfall muss zusätzlich \(B \neq 0\) gelten.</p>
+      </div>
+      <div class="sub-title">Wann ist direktes Einsetzen erlaubt?</div>
+      <div class="thm green">
+        <div class="thm-lbl">Bestimmte Formen — direkt auswertbar</div>
+        <h4>Diese Kombinationen sind problemlos:</h4>
+        <div class="mbox">
+          \[3 \cdot 5 = 15 \qquad \frac{4}{2} = 2 \qquad 0 \cdot 7 = 0 \qquad \frac{6}{\infty} = 0 \qquad \infty + \infty = \infty\]
+        </div>
+        <p>Sobald das Ergebnis eindeutig feststeht (unabhängig von den konkreten Funktionen), ist die Form <em>bestimmt</em>.</p>
+      </div>
+      <div class="thm red" style="margin-top:12px;">
+        <div class="thm-lbl">Unbestimmte Formen — weitere Analyse nötig</div>
+        <h4>Diese Kombinationen können jeden Wert annehmen:</h4>
+        <div class="mbox">
+          \[0 \cdot \infty \qquad \frac{0}{0} \qquad \frac{\infty}{\infty} \qquad (\infty - \infty)\]
+        </div>
+        <p>Das Ergebnis hängt von den konkret vorliegenden Funktionen ab. Weitere Methoden sind erforderlich — mehr dazu in den nächsten Tabs.</p>
+      </div>
+    </div>
+
+    <!-- TAB 2 -->
+    <div class="tab-panel" id="tab-unb">
+      <div class="sub-title">Welche Form liegt vor? Klicke zum Erkunden</div>
+      <p style="font-size:14px;color:#555;margin-bottom:12px;">Tippe auf eine Form, um zu sehen, wie du vorgehen solltest.</p>
+      <div class="forms-grid">
+        <div class="form-card" onclick="selectForm(this,'fd00')">
+          <div class="fc-head">\(\dfrac{0}{0}\)</div>
+          <div class="fc-body">Quotient: Zähler und Nenner streben gegen 0</div>
+          <div class="fc-detail" id="fd00">
+            <strong>Strategie:</strong> Regel von L'Hôpital – Zähler und Nenner <em>getrennt</em> ableiten, dann Grenzwert erneut nehmen. Wiederholen bis bestimmte Form entsteht.<br>
+            <em style="font-size:12px;display:block;margin-top:6px;">Bsp: \(\lim_{x\to 0}\tfrac{\sin x}{x} \stackrel{L'H}{=} \lim\tfrac{\cos x}{1} = 1\)</em>
+          </div>
+        </div>
+        <div class="form-card" onclick="selectForm(this,'fdii')">
+          <div class="fc-head">\(\dfrac{\infty}{\infty}\)</div>
+          <div class="fc-body">Quotient: Zähler und Nenner wachsen unbeschränkt</div>
+          <div class="fc-detail" id="fdii">
+            <strong>Strategie:</strong> Wachstumshierarchie prüfen (Tab 3). Falls unklar: L'Hôpital anwenden. Bei Polynomen: höchste Potenz ausklammern.<br>
+            <em style="font-size:12px;display:block;margin-top:6px;">Bsp: \(\lim_{x\to\infty}\tfrac{x^2}{e^x} \stackrel{L'H}{=}\cdots = 0\)</em>
+          </div>
+        </div>
+        <div class="form-card" onclick="selectForm(this,'fd0i')">
+          <div class="fc-head">\(0 \cdot \infty\)</div>
+          <div class="fc-body">Produkt: ein Faktor gegen 0, einer gegen ∞</div>
+          <div class="fc-detail" id="fd0i">
+            <strong>Strategie:</strong> Umformen in Quotient: \(f \cdot g = \dfrac{f}{1/g}\) oder \(=\dfrac{g}{1/f}\). Die bessere Wahl führt auf eine der oberen Formen, dann L'Hôpital.<br>
+            <em style="font-size:12px;display:block;margin-top:6px;">Bsp: \(x\ln x = \dfrac{\ln x}{1/x}\) → Form \(\tfrac{-\infty}{+\infty}\)</em>
+          </div>
+        </div>
+        <div class="form-card" onclick="selectForm(this,'fdmm')">
+          <div class="fc-head">\(\infty - \infty\)</div>
+          <div class="fc-body">Differenz zweier unbeschränkter Ausdrücke (selten)</div>
+          <div class="fc-detail" id="fdmm">
+            <strong>Strategie:</strong> Algebraisch umformen (gemeinsamer Nenner, Ausklammern), bis eine der anderen Formen entsteht. Tritt im LK seltener auf.<br>
+            <em style="font-size:12px;display:block;margin-top:6px;">Bsp: \(\lim_{x\to\infty}(\sqrt{x+1}-\sqrt{x})\) — erweitern mit konjugiertem Ausdruck</em>
+          </div>
+        </div>
+      </div>
+      <div class="thm amber" style="margin-top:8px;">
+        <div class="thm-lbl">Merksatz</div>
+        <h4>Immer zuerst prüfen!</h4>
+        <p>Bevor du eine aufwändige Methode einsetzt: Stelle sicher, dass tatsächlich eine unbestimmte Form vorliegt. Direktes Einsetzen geht schneller und ist bei bestimmten Formen zwingend korrekt.</p>
+      </div>
+    </div>
+
+    <!-- TAB 3 -->
+    <div class="tab-panel" id="tab-hier">
+      <div class="sub-title">Die Hierarchie des Wachstums für \(x \to +\infty\) — Klicke für Details</div>
+
+      <div class="hier-wrap">
+        <div class="hier-row" onclick="toggleHier('hd-exp')">
+          <div class="hier-rank" style="color:#f5c842">①</div>
+          <div class="hier-name">Exponentialfunktionen</div>
+          <div class="hier-ex">\(e^x,\quad e^{2x},\quad a^x \ (a>1)\)</div>
+          <div class="hier-arr">▾</div>
+        </div>
+        <div class="hier-detail" id="hd-exp">
+          <p><strong>Exponential wächst am schnellsten.</strong> Für jedes Polynom \(p(x)\) gilt unabhängig vom Grad:</p>
+          <div class="mbox">\[\lim_{x \to +\infty} \frac{p(x)}{e^x} = 0\]</div>
+          <p style="font-size:12.5px;opacity:0.8;margin-top:6px;">Beweis: L'Hôpital, so oft wie der Polynomgrad verlangt. Jede Ableitung reduziert den Grad um 1, während \((e^x)' = e^x\) unverändert bleibt.</p>
+        </div>
+
+        <div class="hier-row" onclick="toggleHier('hd-poly')">
+          <div class="hier-rank" style="color:#a0c8f0">②</div>
+          <div class="hier-name">Polynomfunktionen</div>
+          <div class="hier-ex">\(x^n,\quad x^3+2x,\quad 5x^{10}\)</div>
+          <div class="hier-arr">▾</div>
+        </div>
+        <div class="hier-detail" id="hd-poly">
+          <p><strong>Polynome dominieren Logarithmen, werden aber von Exponentialfunktionen dominiert.</strong></p>
+          <div class="mbox">\[\lim_{x \to +\infty} \frac{\ln x}{x^n} = 0 \quad \text{für jedes } n > 0\]</div>
+          <p style="font-size:12.5px;opacity:0.8;margin-top:6px;">Höhere Exponenten wachsen stärker als niedrigere. Entscheidend ist immer der führende Term.</p>
+        </div>
+
+        <div class="hier-row" onclick="toggleHier('hd-log')">
+          <div class="hier-rank" style="color:#a8d8a8">③</div>
+          <div class="hier-name">Logarithmusfunktionen</div>
+          <div class="hier-ex">\(\ln x,\quad \log_{10} x,\quad \ln(x^2)\)</div>
+          <div class="hier-arr">▾</div>
+        </div>
+        <div class="hier-detail" id="hd-log">
+          <p><strong>Logarithmen wachsen am langsamsten.</strong> Sie werden unbeschränkt groß, aber extrem träge:</p>
+          <div class="mbox">\[\lim_{x \to +\infty} \frac{\ln x}{x^{\varepsilon}} = 0 \quad \text{für jedes } \varepsilon > 0\]</div>
+          <p style="font-size:12.5px;opacity:0.8;margin-top:6px;">Selbst \(x^{0{,}01}\) wächst am Ende schneller als \(\ln x\) – egal wie lange es dauert.</p>
+        </div>
+      </div>
+
+      <div class="consequence">
+        <strong style="font-size:15px;">Kernregel (auswendig!)</strong>
+        <div class="mbox">
+          \[\text{Exp} \;\gg\; \text{Polynom} \;\gg\; \text{Logarithmus}\]
+          \[\Rightarrow \quad \lim_{x\to\infty} \frac{\text{(langsamere Funktion)}}{\text{(schnellere Funktion)}} = 0\]
+        </div>
+      </div>
+
+      <div class="thm" style="margin-top:14px;">
+        <div class="thm-lbl">Standardgrenzwerte — auswendig lernen</div>
+        <h4>Die drei wichtigsten Resultate</h4>
+        <div class="mbox">
+          \[\lim_{x \to +\infty} x^n \cdot e^{-x} = 0 \quad (n \in \mathbb{N}) \qquad \lim_{x \to +\infty} \frac{\ln x}{x^n} = 0 \quad (n > 0)\]
+          \[\lim_{x \to 0^+} x^n \cdot \ln x = 0 \quad (n > 0)\]
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 4: L'HÔPITAL -->
+    <div class="tab-panel" id="tab-lhop">
+
+      <div class="lh-header">
+        <div class="lh-label">Satz — Bernoulli / de l'Hôpital (1696)</div>
+        <h4>Die Regel von L'Hôpital</h4>
+        <p style="font-size:14px;opacity:0.9;margin-bottom:14px;">Seien \(f\) und \(g\) auf einer Umgebung von \(a\) differenzierbar (außer evtl. in \(a\)), mit \(g'(x)\neq 0\) nahe \(a\). Liegt eine der unbestimmten Formen \(\dfrac{0}{0}\) oder \(\dfrac{\infty}{\infty}\) vor und existiert \(\lim_{x\to a}\dfrac{f'(x)}{g'(x)}\), dann gilt:</p>
+        <div class="lh-formula">\[\lim_{x \to a} \frac{f(x)}{g(x)} \;=\; \lim_{x \to a} \frac{f'(x)}{g'(x)}\]</div>
+        <div class="lh-grid">
+          <div class="lh-cond"><strong>Anwendbare Formen</strong>\(\dfrac{0}{0}\) oder \(\dfrac{\infty}{\infty}\)</div>
+          <div class="lh-cond"><strong>Grenzstelle</strong>\(a\in\mathbb{R}\) oder \(a = \pm\infty\)</div>
+          <div class="lh-cond"><strong>Differenzierbarkeit</strong>\(f'\) und \(g'\) müssen existieren</div>
+          <div class="lh-cond"><strong>Nenner-Ableitung</strong>\(g'(x)\neq 0\) in einer Umgebung von \(a\)</div>
+        </div>
+      </div>
+
+      <div class="sub-title">Voraussetzungen im Detail</div>
+      <div class="conds">
+        <div class="cond ok">
+          <span class="cond-icon">✓</span>
+          <div><strong>Unbestimmte Form prüfen:</strong> Ohne \(\frac{0}{0}\) oder \(\frac{\infty}{\infty}\) ist die Regel ungültig. Bei bestimmten Formen einfach direkt einsetzen!</div>
+        </div>
+        <div class="cond ok">
+          <span class="cond-icon">✓</span>
+          <div><strong>Ableitungen getrennt bilden:</strong> Zähler \(f\) und Nenner \(g\) werden unabhängig voneinander abgeleitet. Das Ergebnis \(\dfrac{f'}{g'}\) ist <em>nicht</em> die Quotientenregel!</div>
+        </div>
+        <div class="cond ok">
+          <span class="cond-icon">✓</span>
+          <div><strong>Wiederholbar:</strong> Falls nach dem ersten Schritt wieder eine unbestimmte Form vorliegt, darf L'Hôpital erneut angewendet werden — beliebig oft.</div>
+        </div>
+        <div class="cond warn">
+          <span class="cond-icon">⚠</span>
+          <div><strong>Produkte zuerst umformen:</strong> Bei \(0\cdot\infty\) muss das Produkt erst in einen Quotienten umgeschrieben werden, bevor L'Hôpital gilt. Schreibe \(f\cdot g = \dfrac{f}{1/g}\).</div>
+        </div>
+      </div>
+
+      <div class="sub-title">Häufige Fehler — Klicke für Erklärungen</div>
+      <div class="pitfalls">
+        <div class="pf" onclick="togglePf('pf1')">
+          <span class="pf-icon">🚫</span>
+          <div>
+            <div class="pf-title">Fehler 1: L'Hôpital ohne unbestimmte Form</div>
+            <div class="pf-desc">Z. B. \(\frac{x+3}{x+1}\) für \(x\to 1\) — obwohl das Ergebnis direkt \(\frac{4}{2}=2\) wäre.</div>
+            <div class="pf-detail" id="pf1">
+              <strong>Was passiert:</strong> L'Hôpital würde \(\frac{1}{1}=1\) liefern — falsch! Das liegt daran, dass keine unbestimmte Form vorliegt. Die Voraussetzung \(\frac{0}{0}\) oder \(\frac{\infty}{\infty}\) ist nicht erfüllt.<br>
+              <strong>Richtig:</strong> Direkt einsetzen: \(\frac{1+3}{1+1} = \frac{4}{2} = 2\).
+            </div>
+          </div>
+        </div>
+        <div class="pf" onclick="togglePf('pf2')">
+          <span class="pf-icon">🚫</span>
+          <div>
+            <div class="pf-title">Fehler 2: Quotientenregel statt L'Hôpital</div>
+            <div class="pf-desc">Statt Zähler und Nenner getrennt abzuleiten, die Quotientenregel \(\left(\frac{f}{g}\right)' = \frac{f'g-fg'}{g^2}\) anwenden.</div>
+            <div class="pf-detail" id="pf2">
+              <strong>Die Verwechslung:</strong> L'Hôpital bedeutet \(\lim\dfrac{f}{g} = \lim\dfrac{f'}{g'}\).<br>
+              Die Quotientenregel lautet \(\left(\dfrac{f}{g}\right)' = \dfrac{f'g - fg'}{g^2}\) — das ist etwas völlig anderes!<br>
+              <strong>Merke:</strong> Bei L'Hôpital leiten wir Zähler und Nenner <em>separat und unabhängig</em> ab.
+            </div>
+          </div>
+        </div>
+        <div class="pf" onclick="togglePf('pf3')">
+          <span class="pf-icon">🚫</span>
+          <div>
+            <div class="pf-title">Fehler 3: Zu früh aufhören</div>
+            <div class="pf-desc">Nach dem ersten L'Hôpital-Schritt steht wieder \(\frac{\infty}{\infty}\) — und man hört auf.</div>
+            <div class="pf-detail" id="pf3">
+              <strong>Richtig:</strong> Wiederholen, bis ein bestimmbarer Ausdruck entsteht.<br>
+              Beispiel: \(\dfrac{x^3}{e^x} \stackrel{L'H}{=} \dfrac{3x^2}{e^x} \stackrel{L'H}{=} \dfrac{6x}{e^x} \stackrel{L'H}{=} \dfrac{6}{e^x} \to 0\)<br>
+              Hier war dreimalige Anwendung nötig.
+            </div>
+          </div>
+        </div>
+        <div class="pf" onclick="togglePf('pf4')">
+          <span class="pf-icon">🚫</span>
+          <div>
+            <div class="pf-title">Fehler 4: Produkt direkt ohne Umformung</div>
+            <div class="pf-desc">\(x \cdot \ln x\) für \(x\to 0^+\) direkt mit L'Hôpital behandeln, ohne vorher umzuformen.</div>
+            <div class="pf-detail" id="pf4">
+              <strong>Richtig:</strong> L'Hôpital gilt nur für Quotienten \(\frac{f}{g}\). Das Produkt \(x\cdot\ln x\) muss zuerst umgeschrieben werden:<br>
+              \(x\cdot\ln x = \dfrac{\ln x}{1/x}\) → Form \(\dfrac{-\infty}{+\infty}\) → jetzt L'Hôpital anwendbar.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sub-title">Interaktives Beispiel — Schritt für Schritt</div>
+      <p style="font-size:14px;color:#555;margin-bottom:12px;">Klicke auf <strong>„Nächster Schritt"</strong>, um die Lösung zu entfalten.</p>
+
+      <div class="demo">
+        <div class="demo-hd">
+          <span style="opacity:0.6;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;">Beispiel</span>
+          <span class="formula">\(\displaystyle\lim_{x \to 0^+} x \cdot \ln x\)</span>
+        </div>
+        <div class="demo-body">
+          <div class="demo-steps">
+            <div class="ds" id="ds1">
+              <div class="ds-num">1</div>
+              <div class="ds-content">
+                <div class="ds-title">Typ des Ausdrucks bestimmen</div>
+                <div class="ds-body">Für \(x\to 0^+\): \(x\to 0\) und \(\ln x\to -\infty\) → Form \(0\cdot(-\infty)\) — <em>unbestimmt!</em></div>
+              </div>
+            </div>
+            <div class="ds" id="ds2">
+              <div class="ds-num">2</div>
+              <div class="ds-content">
+                <div class="ds-title">In Quotient umformen</div>
+                <div class="ds-body">
+                  Produkt als Bruch schreiben:
+                  <div class="ds-math">\[x \cdot \ln x \;=\; \frac{\ln x}{\;\dfrac{1}{x}\;}\]</div>
+                  Neue Form: \(\dfrac{-\infty}{+\infty}\) — L'Hôpital ist jetzt anwendbar!
+                </div>
+              </div>
+            </div>
+            <div class="ds" id="ds3">
+              <div class="ds-num">3</div>
+              <div class="ds-content">
+                <div class="ds-title">Ableitungen getrennt bilden</div>
+                <div class="ds-body">
+                  Zähler: \(\;(\ln x)' = \dfrac{1}{x}\)<br>
+                  Nenner: \(\;\left(\dfrac{1}{x}\right)' = -\dfrac{1}{x^2}\)
+                </div>
+              </div>
+            </div>
+            <div class="ds" id="ds4">
+              <div class="ds-num">4</div>
+              <div class="ds-content">
+                <div class="ds-title">L'Hôpital anwenden &amp; vereinfachen</div>
+                <div class="ds-body">
+                  <div class="ds-math">\[\lim_{x \to 0^+} \frac{\ln x}{\tfrac{1}{x}} \;\stackrel{L'H}{=}\; \lim_{x \to 0^+} \frac{\tfrac{1}{x}}{-\tfrac{1}{x^2}} \;=\; \lim_{x \to 0^+} \frac{x^2}{-x} \;=\; \lim_{x \to 0^+}(-x)\]</div>
+                </div>
+              </div>
+            </div>
+            <div class="ds" id="ds5">
+              <div class="ds-num">5</div>
+              <div class="ds-content">
+                <div class="ds-title">Grenzwert ablesen &amp; bestätigen</div>
+                <div class="ds-body">
+                  \(-x \to 0\) für \(x\to 0^+\). Kontrolle: Wachstumshierarchie bestätigt, dass \(x\) (Polynom) den Logarithmus \(|\ln x|\) dominiert → Produkt → 0. ✓
+                  <div class="ds-math" style="background:var(--green-light);color:var(--green);font-weight:700;">\[\lim_{x \to 0^+} x \cdot \ln x = 0\]</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="demo-ctrl">
+          <button class="btn btn-primary" onclick="nextStep()">▶ Nächster Schritt</button>
+          <button class="btn btn-secondary" onclick="allSteps()">Alle zeigen</button>
+          <button class="btn btn-reset" onclick="resetSteps()">↺ Zurücksetzen</button>
+          <span class="step-ctr" id="demo-ctr">Schritt 0 / 5</span>
+        </div>
+      </div>
+
+      <div class="sub-title">Übung: Ist L'Hôpital hier anwendbar?</div>
+      <p style="font-size:14px;color:#555;margin-bottom:12px;">Entscheide für jedes Beispiel, ob die Regel direkt angewandt werden darf.</p>
+      <div class="quiz-grid">
+        <div class="qc">
+          <div class="qc-f">\(\displaystyle\lim_{x\to 0}\frac{\sin x}{x}\)</div>
+          <div class="qc-btns">
+            <button class="qc-btn qc-yes" onclick="ansQ('q1','ja')">Ja</button>
+            <button class="qc-btn qc-no"  onclick="ansQ('q1','nein')">Nein</button>
+          </div>
+          <div class="qc-res" id="res-q1"></div>
+        </div>
+        <div class="qc">
+          <div class="qc-f">\(\displaystyle\lim_{x\to 1}\frac{x+3}{x+1}\)</div>
+          <div class="qc-btns">
+            <button class="qc-btn qc-yes" onclick="ansQ('q2','ja')">Ja</button>
+            <button class="qc-btn qc-no"  onclick="ansQ('q2','nein')">Nein</button>
+          </div>
+          <div class="qc-res" id="res-q2"></div>
+        </div>
+        <div class="qc">
+          <div class="qc-f">\(\displaystyle\lim_{x\to\infty}\frac{\ln x}{x^2}\)</div>
+          <div class="qc-btns">
+            <button class="qc-btn qc-yes" onclick="ansQ('q3','ja')">Ja</button>
+            <button class="qc-btn qc-no"  onclick="ansQ('q3','nein')">Nein</button>
+          </div>
+          <div class="qc-res" id="res-q3"></div>
+        </div>
+        <div class="qc">
+          <div class="qc-f">\(\displaystyle\lim_{x\to 0^+} x\cdot\ln x\)</div>
+          <div class="qc-btns">
+            <button class="qc-btn qc-yes" onclick="ansQ('q4','ja')">Ja</button>
+            <button class="qc-btn qc-no"  onclick="ansQ('q4','nein')">Nein</button>
+          </div>
+          <div class="qc-res" id="res-q4"></div>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+    <!-- Section I Footer -->
+    <div class="sec-footer">
+      <span class="sec-footer-note">Alle vier Theorie-Tabs gelesen? Dann weiter zu den Aufgaben.</span>
+      <button class="btn-next-sec" onclick="goToSec(2)">
+        Zu den Übungen <span class="arr">→</span>
+      </button>
+    </div>
+
+  </div><!-- end msec-1 -->
+
+  <!-- ═══════════════ MAIN SEC 2: EXERCISES ═══════════════ -->
+  <div class="main-sec" id="msec-2">
+
+  <!-- SECTION II: EXERCISES -->
+  <section class="section">
+    <h2 class="section-title"><span class="section-num">II</span> Interaktive Aufgaben</h2>
+
+    <div class="score-box">
+      <div class="score-item"><span class="score-val sc-g" id="score-correct">0</span><span class="score-lbl">Richtig</span></div>
+      <div class="score-div"></div>
+      <div class="score-item"><span class="score-val sc-r" id="score-wrong">0</span><span class="score-lbl">Falsch</span></div>
+      <div class="score-div"></div>
+      <div class="score-item"><span class="score-val sc-b">6</span><span class="score-lbl">Gesamt</span></div>
+      <div style="flex:1;margin-left:10px;">
+        <div class="prog-wrap"><div class="prog-bar" id="prog-bar"></div></div>
+        <div class="prog-lbl" id="prog-lbl">0 / 6 gelöst</div>
+      </div>
+    </div>
+
+    <div class="exercises-grid">
+
+      <div class="exercise-card">
+        <div class="exercise-header">
+          <span class="ex-num">1</span>
+          <div class="ex-tags"><span class="tag tag-prod">Produkt</span><span class="tag tag-poly">Polynom</span><span class="tag tag-exp">Exponential</span></div>
+          <span class="ex-diff">★☆☆ Einfach</span>
+        </div>
+        <div class="exercise-body">
+          <p class="exercise-task">Bestimme den Grenzwert. Gib <strong>∞, −∞</strong> oder eine <strong>Zahl</strong> ein.</p>
+          <div class="limit-display">\[\lim_{x \to +\infty} x^2 \cdot e^{-x}\]</div>
+          <div class="answer-area">
+            <span class="answer-label">Deine Antwort:</span>
+            <input type="text" class="answer-input" id="ans1" placeholder="z. B. 0" autocomplete="off">
+            <button class="btn btn-check" onclick="checkAnswer(1,'0')">Prüfen</button>
+            <button class="btn btn-hint" onclick="toggleHint(1)">Hinweis</button>
+            <button class="btn btn-solution" onclick="toggleSolution(1)">Lösung</button>
+          </div>
+          <p class="notation-note">Eingabe: „inf" oder „∞" für +∞, „-inf" für −∞</p>
+          <div class="feedback" id="fb1"></div>
+          <div class="hint-box" id="hint1"><div class="hint-title">💡 Hinweis</div><p>Form \(0\cdot\infty\). Umformen: \(x^2 e^{-x}=\tfrac{x^2}{e^x}\). Welche Funktion dominiert laut Hierarchie?</p></div>
+          <div class="solution-box" id="sol1">
+            <div class="sol-title">✓ Musterlösung</div>
+            <div class="step"><span class="step-n">1</span><div class="step-t"><strong>Typ:</strong> \(x^2\to\infty\), \(e^{-x}\to 0\) → \(0\cdot\infty\). Umformen: \(\frac{x^2}{e^x}\) → \(\frac{\infty}{\infty}\).</div></div>
+            <div class="step"><span class="step-n">2</span><div class="step-t"><strong>L'Hôpital (2×):</strong> \(\frac{x^2}{e^x}\stackrel{L'H}{=}\frac{2x}{e^x}\stackrel{L'H}{=}\frac{2}{e^x}\to 0\)</div></div>
+            <div class="sol-result">\[\boxed{\lim_{x\to+\infty}x^2 e^{-x}=0}\]</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="exercise-card">
+        <div class="exercise-header">
+          <span class="ex-num">2</span>
+          <div class="ex-tags"><span class="tag tag-quot">Quotient</span><span class="tag tag-log">Logarithmus</span><span class="tag tag-poly">Polynom</span></div>
+          <span class="ex-diff">★☆☆ Einfach</span>
+        </div>
+        <div class="exercise-body">
+          <p class="exercise-task">Bestimme den Grenzwert.</p>
+          <div class="limit-display">\[\lim_{x \to +\infty} \frac{\ln x}{x}\]</div>
+          <div class="answer-area">
+            <span class="answer-label">Deine Antwort:</span>
+            <input type="text" class="answer-input" id="ans2" placeholder="z. B. 0" autocomplete="off">
+            <button class="btn btn-check" onclick="checkAnswer(2,'0')">Prüfen</button>
+            <button class="btn btn-hint" onclick="toggleHint(2)">Hinweis</button>
+            <button class="btn btn-solution" onclick="toggleSolution(2)">Lösung</button>
+          </div>
+          <div class="feedback" id="fb2"></div>
+          <div class="hint-box" id="hint2"><div class="hint-title">💡 Hinweis</div><p>Form \(\frac{\infty}{\infty}\). Hierarchie: \(x\) wächst schneller als \(\ln x\). Oder L'Hôpital: bilde beide Ableitungen.</p></div>
+          <div class="solution-box" id="sol2">
+            <div class="sol-title">✓ Musterlösung</div>
+            <div class="step"><span class="step-n">1</span><div class="step-t"><strong>Typ:</strong> \(\frac{\infty}{\infty}\).</div></div>
+            <div class="step"><span class="step-n">2</span><div class="step-t"><strong>L'Hôpital:</strong> \(\frac{\ln x}{x}\stackrel{L'H}{=}\frac{1/x}{1}=\frac{1}{x}\to 0\)</div></div>
+            <div class="sol-result">\[\boxed{\lim_{x\to+\infty}\frac{\ln x}{x}=0}\]</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="exercise-card">
+        <div class="exercise-header">
+          <span class="ex-num">3</span>
+          <div class="ex-tags"><span class="tag tag-prod">Produkt</span><span class="tag tag-poly">Polynom</span><span class="tag tag-log">Logarithmus</span></div>
+          <span class="ex-diff">★★☆ Mittel</span>
+        </div>
+        <div class="exercise-body">
+          <p class="exercise-task">Grenzwert <strong>an der Stelle \(0^+\)</strong> — genau das Beispiel aus dem L'Hôpital-Tab!</p>
+          <div class="limit-display">\[\lim_{x \to 0^+} x \cdot \ln x\]</div>
+          <div class="answer-area">
+            <span class="answer-label">Deine Antwort:</span>
+            <input type="text" class="answer-input" id="ans3" placeholder="z. B. 0" autocomplete="off">
+            <button class="btn btn-check" onclick="checkAnswer(3,'0')">Prüfen</button>
+            <button class="btn btn-hint" onclick="toggleHint(3)">Hinweis</button>
+            <button class="btn btn-solution" onclick="toggleSolution(3)">Lösung</button>
+          </div>
+          <p class="notation-note">\(x\to 0^+\): Annäherung nur von rechts (positive Werte)</p>
+          <div class="feedback" id="fb3"></div>
+          <div class="hint-box" id="hint3"><div class="hint-title">💡 Hinweis</div><p>\(x\to 0\), \(\ln x\to-\infty\) → Form \(0\cdot(-\infty)\). Umformen: \(x\ln x=\frac{\ln x}{1/x}\). Das vollständige Beispiel findest du im Tab <em>L'Hôpital</em>!</p></div>
+          <div class="solution-box" id="sol3">
+            <div class="sol-title">✓ Musterlösung</div>
+            <div class="step"><span class="step-n">1</span><div class="step-t"><strong>Umformen:</strong> \(\frac{\ln x}{1/x}\) → \(\frac{-\infty}{+\infty}\).</div></div>
+            <div class="step"><span class="step-n">2</span><div class="step-t"><strong>L'Hôpital:</strong> \(\frac{1/x}{-1/x^2}=\frac{x^2}{-x}=-x\to 0\)</div></div>
+            <div class="sol-result">\[\boxed{\lim_{x\to 0^+}x\ln x=0}\]</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="exercise-card">
+        <div class="exercise-header">
+          <span class="ex-num">4</span>
+          <div class="ex-tags"><span class="tag tag-quot">Quotient</span><span class="tag tag-poly">Polynom</span><span class="tag tag-exp">Exponential</span></div>
+          <span class="ex-diff">★★☆ Mittel</span>
+        </div>
+        <div class="exercise-body">
+          <p class="exercise-task">L'Hôpital muss hier <strong>mehrfach</strong> angewendet werden.</p>
+          <div class="limit-display">\[\lim_{x \to +\infty} \frac{x^3 + 2x}{e^x}\]</div>
+          <div class="answer-area">
+            <span class="answer-label">Deine Antwort:</span>
+            <input type="text" class="answer-input" id="ans4" placeholder="z. B. 0" autocomplete="off">
+            <button class="btn btn-check" onclick="checkAnswer(4,'0')">Prüfen</button>
+            <button class="btn btn-hint" onclick="toggleHint(4)">Hinweis</button>
+            <button class="btn btn-solution" onclick="toggleSolution(4)">Lösung</button>
+          </div>
+          <div class="feedback" id="fb4"></div>
+          <div class="hint-box" id="hint4"><div class="hint-title">💡 Hinweis</div><p>Form \(\frac{\infty}{\infty}\). Wie oft muss man ableiten, bis der Zähler konstant wird? (Grad des Polynoms beachten!)</p></div>
+          <div class="solution-box" id="sol4">
+            <div class="sol-title">✓ Musterlösung</div>
+            <div class="step"><span class="step-n">1</span><div class="step-t"><strong>Typ:</strong> \(\frac{\infty}{\infty}\). Hierarchie: \(e^x\) dominiert.</div></div>
+            <div class="step"><span class="step-n">2</span><div class="step-t"><strong>L'Hôpital (3×):</strong> \(\frac{x^3+2x}{e^x}\stackrel{L'H}{=}\frac{3x^2+2}{e^x}\stackrel{L'H}{=}\frac{6x}{e^x}\stackrel{L'H}{=}\frac{6}{e^x}\to 0\)</div></div>
+            <div class="sol-result">\[\boxed{\lim_{x\to+\infty}\frac{x^3+2x}{e^x}=0}\]</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="exercise-card">
+        <div class="exercise-header">
+          <span class="ex-num">5</span>
+          <div class="ex-tags"><span class="tag tag-prod">Produkt</span><span class="tag tag-poly">Polynom</span><span class="tag tag-log">Logarithmus</span></div>
+          <span class="ex-diff">★★★ Anspruchsvoll</span>
+        </div>
+        <div class="exercise-body">
+          <p class="exercise-task">Analog zu Aufgabe 3 — aber mit höherer Potenz. Was ändert sich?</p>
+          <div class="limit-display">\[\lim_{x \to 0^+} x^2 \cdot \ln x\]</div>
+          <div class="answer-area">
+            <span class="answer-label">Deine Antwort:</span>
+            <input type="text" class="answer-input" id="ans5" placeholder="z. B. 0" autocomplete="off">
+            <button class="btn btn-check" onclick="checkAnswer(5,'0')">Prüfen</button>
+            <button class="btn btn-hint" onclick="toggleHint(5)">Hinweis</button>
+            <button class="btn btn-solution" onclick="toggleSolution(5)">Lösung</button>
+          </div>
+          <div class="feedback" id="fb5"></div>
+          <div class="hint-box" id="hint5"><div class="hint-title">💡 Hinweis</div><p>Schreibe \(x^2\ln x=\frac{\ln x}{1/x^2}\). Bilde jetzt die Ableitung von \(1/x^2\) – was gibt das?</p></div>
+          <div class="solution-box" id="sol5">
+            <div class="sol-title">✓ Musterlösung</div>
+            <div class="step"><span class="step-n">1</span><div class="step-t"><strong>Umformen:</strong> \(\frac{\ln x}{1/x^2}\) → \(\frac{-\infty}{+\infty}\).</div></div>
+            <div class="step"><span class="step-n">2</span><div class="step-t"><strong>L'Hôpital:</strong> \(\frac{1/x}{-2/x^3}=\frac{x^3}{-2x}=\frac{-x^2}{2}\to 0\)</div></div>
+            <div class="sol-result">\[\boxed{\lim_{x\to 0^+}x^2\ln x=0}\]</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="exercise-card">
+        <div class="exercise-header">
+          <span class="ex-num">6</span>
+          <div class="ex-tags"><span class="tag tag-prod">Produkt</span><span class="tag tag-poly">Polynom</span><span class="tag tag-exp">Exponential</span></div>
+          <span class="ex-diff">★★★ Anspruchsvoll</span>
+        </div>
+        <div class="exercise-body">
+          <p class="exercise-task">Achtung: \(x\) strebt gegen \(-\infty\). Wie verhält sich \(e^x\) dabei?</p>
+          <div class="limit-display">\[\lim_{x \to -\infty} x^2 \cdot e^{x}\]</div>
+          <div class="answer-area">
+            <span class="answer-label">Deine Antwort:</span>
+            <input type="text" class="answer-input" id="ans6" placeholder="z. B. 0" autocomplete="off">
+            <button class="btn btn-check" onclick="checkAnswer(6,'0')">Prüfen</button>
+            <button class="btn btn-hint" onclick="toggleHint(6)">Hinweis</button>
+            <button class="btn btn-solution" onclick="toggleSolution(6)">Lösung</button>
+          </div>
+          <p class="notation-note">Für \(x\to-\infty\): \(x^2\to+\infty\) (immer positiv!), aber \(e^x\to\) ?</p>
+          <div class="feedback" id="fb6"></div>
+          <div class="hint-box" id="hint6"><div class="hint-title">💡 Hinweis</div><p>Substitution \(t=-x\), also \(t\to+\infty\): \((-t)^2\cdot e^{-t}=t^2\cdot e^{-t}\). Das ist Aufgabe 1!</p></div>
+          <div class="solution-box" id="sol6">
+            <div class="sol-title">✓ Musterlösung</div>
+            <div class="step"><span class="step-n">1</span><div class="step-t"><strong>Verhalten:</strong> \(x^2\to+\infty\), \(e^x\to 0^+\) für \(x\to-\infty\).</div></div>
+            <div class="step"><span class="step-n">2</span><div class="step-t"><strong>Substitution</strong> \(t=-x\to+\infty\): \(t^2\cdot e^{-t}\to 0\) (Aufgabe 1).</div></div>
+            <div class="sol-result">\[\boxed{\lim_{x\to-\infty}x^2 e^{x}=0}\]</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="summary-banner" id="summary-banner">
+      <h3>🎉 Alle Aufgaben gelöst!</h3>
+      <p>Ausgezeichnet! Du beherrschst die Kernstrategien für Grenzwertprozesse.<br>
+      <strong>Merksatz:</strong> Exponentialfunktionen dominieren Polynome — Polynome dominieren Logarithmen.</p>
+    </div>
+  </section>
+
+    <!-- Section II Footer -->
+    <div class="sec-footer">
+      <button class="btn-back-sec" onclick="goToSec(1)">← Zurück zur Theorie</button>
+      <span class="sec-footer-note" id="footer-2-note">Mindestens eine Aufgabe lösen, um zur Zusammenfassung zu gelangen.</span>
+      <button class="btn-next-sec" id="btn-to-summary" onclick="goToSec(3)">
+        Zur Zusammenfassung <span class="arr">→</span>
+      </button>
+    </div>
+
+  </div><!-- end msec-2 -->
+
+  <!-- ═══════════════ MAIN SEC 3: SUMMARY ═══════════════ -->
+  <div class="main-sec" id="msec-3">
+
+  <!-- SECTION III: SUMMARY -->
+  <section class="section">
+    <h2 class="section-title"><span class="section-num">III</span> Zusammenfassung</h2>
+
+    <div class="thm green">
+      <div class="thm-lbl">Standardgrenzwerte — auswendig</div>
+      <h4>Die drei Grundresultate</h4>
+      <div class="mbox">
+        \[\lim_{x\to+\infty}x^n e^{-x}=0\quad(n\in\mathbb{N})\qquad\lim_{x\to+\infty}\frac{\ln x}{x^n}=0\quad(n>0)\qquad\lim_{x\to 0^+}x^n\ln x=0\quad(n>0)\]
+      </div>
+    </div>
+
+    <div class="sum-grid">
+      <div class="sum-card">
+        <h5>⚙ Wann L'Hôpital anwenden?</h5>
+        <ul>
+          <li>Form \(\frac{0}{0}\) oder \(\frac{\infty}{\infty}\)</li>
+          <li>\(f\) und \(g\) differenzierbar</li>
+          <li>Zähler und Nenner <em>separat</em> ableiten</li>
+          <li>Wiederholbar, bis Form bestimmt</li>
+        </ul>
+      </div>
+      <div class="sum-card">
+        <h5>🚫 Typische Fehler vermeiden</h5>
+        <ul>
+          <li>Nie bei bestimmten Formen anwenden</li>
+          <li>Nicht die Quotientenregel verwechseln</li>
+          <li>Produkte zuerst in Quotienten umformen</li>
+          <li>Nicht zu früh aufhören</li>
+        </ul>
+      </div>
+    </div>
+
+    <p style="font-family:var(--display);font-size:15px;font-weight:700;margin:20px 0 10px;padding-left:10px;border-left:3px solid var(--amber);">Lösungsalgorithmus</p>
+    <div class="alg-flow">
+      <div class="alg-step"><div class="alg-n">1</div><div><strong>Einzelgrenzwerte auswerten</strong> — liegt eine bestimmte Form vor? → direkt fertig.</div></div>
+      <div class="alg-arrow">↓</div>
+      <div class="alg-step"><div class="alg-n">2</div><div><strong>Unbestimmte Form identifizieren</strong> (\(0\cdot\infty\), \(\tfrac{0}{0}\), \(\tfrac{\infty}{\infty}\))</div></div>
+      <div class="alg-arrow">↓</div>
+      <div class="alg-step"><div class="alg-n">3</div><div><strong>Wachstumshierarchie prüfen</strong> — Standardgrenzwert vorhanden? → ablesen.</div></div>
+      <div class="alg-arrow">↓</div>
+      <div class="alg-step"><div class="alg-n">4</div><div><strong>Ggf. in Quotient umformen</strong> (bei \(0\cdot\infty\)), dann <strong>L'Hôpital anwenden</strong>.</div></div>
+      <div class="alg-arrow">↓</div>
+      <div class="alg-step"><div class="alg-n">5</div><div><strong>Wiederholen</strong> bis der Ausdruck bestimmbar ist — Ergebnis ablesen.</div></div>
+    </div>
+  </section>
+
+    <!-- Section III Footer -->
+    <div class="sec-footer">
+      <button class="btn-back-sec" onclick="goToSec(2)">← Zurück zu den Übungen</button>
+      <span class="sec-footer-note">Ende des Arbeitsblatts. Gut gemacht!</span>
+    </div>
+
+  </div><!-- end msec-3 -->
+
+</div><!-- end .page -->
+
+<script>
+// ── MAIN SECTION NAVIGATION ──
+const secUnlocked = { 1: true, 2: false, 3: false };
+
+function goToSec(n) {
+  if (!secUnlocked[n]) return;
+  // hide all
+  document.querySelectorAll('.main-sec').forEach(s => s.classList.remove('active'));
+  document.getElementById('msec-' + n).classList.add('active');
+  // update nav buttons
+  [1, 2, 3].forEach(i => {
+    const btn = document.getElementById('mnav-' + i);
+    btn.className = 'mnav-btn';
+    if (i === n) btn.classList.add('active');
+    else if (secUnlocked[i]) btn.classList.add(i < n ? 'done' : 'unlocked');
+    // else stays locked (dim)
+  });
+  // scroll top
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  // run MathJax on newly visible section
+  const sec = document.getElementById('msec-' + n);
+  if (window.MathJax) MathJax.typesetPromise([sec]);
+}
+
+function unlockSec(n) {
+  if (secUnlocked[n]) return;
+  secUnlocked[n] = true;
+  const btn = document.getElementById('mnav-' + n);
+  btn.classList.add('unlocked');
+  const lock = document.getElementById('lock-' + n);
+  if (lock) lock.textContent = '';
+}
+
+// ── TABS (theory) ──
+const tabIds = ['gwsatz','unb','hier','lhop'];
+function switchTab(id) {
+  document.querySelectorAll('.tab-btn').forEach((b,i) => b.classList.toggle('active', tabIds[i]===id));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  const p = document.getElementById('tab-'+id);
+  p.classList.add('active');
+  if (window.MathJax) MathJax.typesetPromise([p]);
+}
+
+// ── FORMS ──
+let curForm = null;
+function selectForm(card, id) {
+  const det = document.getElementById(id);
+  const wasOpen = det.classList.contains('show');
+  document.querySelectorAll('.fc-detail').forEach(d=>d.classList.remove('show'));
+  document.querySelectorAll('.form-card').forEach(c=>c.classList.remove('selected'));
+  if (!wasOpen) {
+    det.classList.add('show');
+    card.classList.add('selected');
+    if (window.MathJax) MathJax.typesetPromise([det]);
+  }
+}
+
+// ── HIERARCHY ──
+function toggleHier(id) {
+  const box = document.getElementById(id);
+  const isOpen = box.classList.contains('open');
+  document.querySelectorAll('.hier-detail').forEach(d=>d.classList.remove('open'));
+  document.querySelectorAll('.hier-row').forEach(r=>r.classList.remove('active'));
+  if (!isOpen) {
+    box.classList.add('open');
+    box.previousElementSibling.classList.add('active');
+    if (window.MathJax) MathJax.typesetPromise([box]);
+  }
+}
+
+// ── PITFALLS ──
+function togglePf(id) {
+  const el = document.getElementById(id);
+  const wasOpen = el.classList.contains('show');
+  document.querySelectorAll('.pf-detail').forEach(d=>d.classList.remove('show'));
+  if (!wasOpen) { el.classList.add('show'); if (window.MathJax) MathJax.typesetPromise([el]); }
+}
+
+// ── DEMO ──
+let demoStep = 0;
+const TOTAL = 5;
+function nextStep() {
+  if (demoStep < TOTAL) {
+    demoStep++;
+    document.querySelectorAll('.ds').forEach(s=>s.classList.remove('current'));
+    for (let i=1;i<=demoStep;i++) document.getElementById('ds'+i).classList.add('revealed');
+    const cur = document.getElementById('ds'+demoStep);
+    cur.classList.add('current');
+    document.getElementById('demo-ctr').textContent = 'Schritt '+demoStep+' / '+TOTAL;
+    if (window.MathJax) MathJax.typesetPromise([cur]);
+    cur.scrollIntoView({behavior:'smooth',block:'nearest'});
+  }
+}
+function allSteps() {
+  for (let i=1;i<=TOTAL;i++) document.getElementById('ds'+i).classList.add('revealed','current');
+  document.querySelectorAll('.ds').forEach(s=>s.classList.remove('current'));
+  demoStep=TOTAL;
+  document.getElementById('demo-ctr').textContent='Schritt '+TOTAL+' / '+TOTAL;
+  if (window.MathJax) MathJax.typesetPromise([document.querySelector('.demo-steps')]);
+}
+function resetSteps() {
+  demoStep=0;
+  document.querySelectorAll('.ds').forEach(s=>s.classList.remove('revealed','current'));
+  document.getElementById('demo-ctr').textContent='Schritt 0 / '+TOTAL;
+}
+
+// ── QUIZ ──
+const quizData = {
+  q1: {
+    correct: 'ja',
+    ja:   { ok: true,  msg: '✓ Richtig! Es gilt \\(\\sin 0 = 0\\) und \\(x = 0\\) → Form \\(\\frac{0}{0}\\). L\'Hôpital liefert \\(\\lim\\frac{\\cos x}{1}\\big|_{x=0} = 1\\).' },
+    nein: { ok: false, msg: '✗ Falsch. Es liegt \\(\\frac{0}{0}\\) vor (\\(\\sin 0 = 0\\)). L\'Hôpital wäre hier anwendbar!' }
+  },
+  q2: {
+    correct: 'nein',
+    ja:   { ok: false, msg: '✗ Falsch! Der Bruch ergibt \\(\\frac{4}{2} = 2\\) — keine unbestimmte Form. L\'Hôpital würde fälschlicherweise \\(\\frac{1}{1} = 1\\) liefern.' },
+    nein: { ok: true,  msg: '✓ Richtig! \\(\\frac{1+3}{1+1} = \\frac{4}{2} = 2\\) — direkt einsetzen! Kein \\(\\frac{0}{0}\\) oder \\(\\frac{\\infty}{\\infty}\\).' }
+  },
+  q3: {
+    correct: 'ja',
+    ja:   { ok: true,  msg: '✓ Richtig! \\(\\ln x \\to \\infty\\) und \\(x^2 \\to \\infty\\) → Form \\(\\frac{\\infty}{\\infty}\\). L\'Hôpital: \\(\\frac{1/x}{2x} = \\frac{1}{2x^2} \\to 0\\).' },
+    nein: { ok: false, msg: '✗ Falsch. Es liegt \\(\\frac{\\infty}{\\infty}\\) vor. L\'Hôpital ist anwendbar (alternativ: Wachstumshierarchie → Ergebnis 0).' }
+  },
+  q4: {
+    correct: 'nein',
+    ja:   { ok: false, msg: '✗ Falsch! Das ist ein Produkt, kein Quotient. Form \\(0 \\cdot (-\\infty)\\) — erst umformen zu \\(\\frac{\\ln x}{1/x}\\), dann L\'Hôpital.' },
+    nein: { ok: true,  msg: '✓ Richtig! L\'Hôpital gilt nur für Quotienten. Erst umformen: \\(x \\ln x = \\frac{\\ln x}{1/x}\\), dann anwenden.' }
+  }
+};
+function ansQ(id, chosen) {
+  const data = quizData[id][chosen];
+  const el = document.getElementById('res-'+id);
+  el.innerHTML = data.msg;
+  el.className = 'qc-res show ' + (data.ok ? 'ok' : 'bad');
+  if (window.MathJax) MathJax.typesetPromise([el]);
+}
+
+// ── EXERCISES ──
+const solved = new Set();
+let correct=0, wrong=0;
+function normInput(v) {
+  return v.trim().toLowerCase().replace(/\s/g,'').replace('∞','inf').replace('infinity','inf').replace('unendlich','inf').replace('+inf','inf');
+}
+function checkAnswer(num, ans) {
+  if (solved.has(num)) return;
+  const inp = document.getElementById('ans'+num);
+  const fb  = document.getElementById('fb'+num);
+  const v = normInput(inp.value);
+  const accepted = ans==='0'?['0','0.0']:ans==='inf'?['inf']:ans==='-inf'?['-inf']:[ans];
+  const ok = accepted.includes(v);
+  fb.classList.remove('correct','wrong'); fb.classList.add('show');
+  inp.classList.remove('correct','wrong');
+  if (ok) {
+    inp.classList.add('correct'); fb.classList.add('correct');
+    fb.textContent='✓ Richtig! Sehr gut.';
+    solved.add(num); correct++;
+    // unlock summary after first correct answer
+    if (correct === 1) {
+      unlockSec(3);
+      const note = document.getElementById('footer-2-note');
+      if (note) note.textContent = 'Super! Die Zusammenfassung ist jetzt freigeschaltet.';
+    }
+  } else {
+    inp.classList.add('wrong'); fb.classList.add('wrong');
+    fb.textContent='✗ Noch nicht korrekt. Nutze den Hinweis oder die Lösung.';
+    wrong++;
+  }
+  document.getElementById('score-correct').textContent=correct;
+  document.getElementById('score-wrong').textContent=wrong;
+  document.getElementById('prog-bar').style.width=(correct/6*100)+'%';
+  document.getElementById('prog-lbl').textContent=correct+' / 6 gelöst';
+  if (correct===6) document.getElementById('summary-banner').classList.add('show');
+}
+function toggleHint(n) { const h=document.getElementById('hint'+n); h.classList.toggle('show'); if(h.classList.contains('show')&&window.MathJax)MathJax.typesetPromise([h]); }
+function toggleSolution(n) { const s=document.getElementById('sol'+n); s.classList.toggle('show'); if(s.classList.contains('show')&&window.MathJax)MathJax.typesetPromise([s]); }
+document.querySelectorAll('.answer-input').forEach((inp,i)=>inp.addEventListener('keydown',e=>{if(e.key==='Enter')checkAnswer(i+1,'0');}));
+
+// Init: section 2 is always unlocked from the start (theory is not gated)
+unlockSec(2);
+</script>
+</body>
+</html>
